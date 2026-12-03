@@ -1,8 +1,12 @@
 # Intérêts simples — compte d'épargne
 
+Visit https://epargne-ad8mpninq3svdygganoeab.streamlit.app/ to view the frontend result.
+
+Disclaimer: I had to implement the majority of my work in English for ease of use and conformity with the rest of my projects on GitHub.
+
 Website (Python / Flask) for the financial-mathematics course, chapter 1 ("L'intérêt").
 Topic chosen: **simple interest applied to a savings account**.
-Available in **French**, **English** and **Tunisian** (Latin-script standard, ISO code `aeb`).
+Available in **French**, **English** and **Tunisian** 
 
 ## Run it
 
