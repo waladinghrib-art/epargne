@@ -10,7 +10,7 @@ Available in **French**, **English** and **Tunisian** (Latin-script standard, IS
 python -m venv .venv
 source .venv/bin/activate        # Windows: .venv\Scripts\activate
 pip install -r requirements.txt
-python app.py                    # then open http://127.0.0.1:5000
+streamlit run app.py
 ```
 
 Run the tests (24 checks, including the worked examples of the course):
@@ -21,14 +21,14 @@ python -m unittest discover -s tests -v
 
 ## What the site does
 
-| Page | URL | What it does |
+| Page | Streamlit section | What it does |
 |---|---|---|
-| Home | `/fr/` | Formulas used and links to the tools |
-| Quick calculation | `/fr/calcul` | Finds the interest + final value, **or** the capital, **or** the rate, **or** the duration (duration typed in years/months/days, or computed from two dates) |
-| Savings account | `/fr/compte` | Statement of an account with dated deposits and withdrawals (méthode des nombres) |
-| Simple vs compound | `/fr/comparaison` | Table and chart comparing both interest laws for the same capital and rate |
+| Home | Home page | Formulas used and links to the tools |
+| Quick calculation | Calculator | Finds the interest + final value, **or** the capital, **or** the rate, **or** the duration (duration typed in years/months/days, or computed from two dates) |
+| Savings account | Savings account | Statement of an account with dated deposits and withdrawals (méthode des nombres) |
+| Simple vs compound | Comparison | Table and chart comparing both interest laws for the same capital and rate |
 
-Replace `fr` with `en` or `aeb` for the other languages.
+Choose French, English, or Tunisian in the sidebar.
 
 ## Formulas (from the course)
 
@@ -50,7 +50,9 @@ Replace `fr` with `en` or `aeb` for the other languages.
 - `compare_simple_compound`: both laws at 11 equally spaced instants.
 - `FinanceError`: carries a short code (`positive`, `overdrawn`…) that the web layer translates.
 
-### `app.py` — the web layer (Flask)
+### `app.py` — the web layer (Streamlit and Flask)
+- Streamlit is the deployment entry point; run it with `streamlit run app.py`.
+- Flask routes remain available as `app:app` for the existing route tests and Flask hosts.
 - `read_language` / `add_language`: every URL starts with the language (`/fr/...`); the code is stored in `g.lang` and added automatically by `url_for`, so templates never have to pass it.
 - `template_helpers`: gives every template `t('key')` (translate), `num(x)` (format a number for the current language) and the list of languages.
 - `calcul` + `compute_single`: reads the form, checks it, calls `finance.py`, returns the numbers to display.
@@ -79,10 +81,10 @@ All user-visible text, same keys in each file. A test checks that no key is miss
 Unit tests built on the course's own examples (100 DT at 4 % → 112 after 3 years and 102 after 6 months; 2500 DT at 7 % for 2 years → 350; 13 March–8 July = 117 days → 227.500 DT…), plus a hand-checked account statement, error cases, translation completeness, and a request to every page in every language.
 
 ### `requirements.txt`, `.gitignore`
-Only dependency: Flask. `.gitignore` keeps virtual environments and caches out of the repository.
+Dependencies: Flask and Streamlit. `.gitignore` keeps virtual environments and caches out of the repository.
 
 ## Notes
 
 - **Tunisian text** (`translations/aeb.json`): written with the letters ħ ĝ ꝁ ğ š and doubled long vowels; vocabulary and spelling should be proofread against the full standard.
-- **Hosting**: GitHub stores the code, but GitHub Pages only serves static files, so it cannot run this Flask app. To put it online use a Python host (PythonAnywhere, Render…); locally `python app.py` is enough.
+- **Hosting**: Streamlit Community Cloud can run this app with `app.py` as the entry point. GitHub Pages only serves static files and cannot run the app.
 - Possible extensions from the same chapter: *taux moyen de placement*, *intérêts précomptés / TEG*.
