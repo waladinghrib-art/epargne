@@ -1,0 +1,61 @@
+{% extends "base.html" %}
+{% block content %}
+<h1>{{ t('cmp_title') }}</h1>
+<p class="lead">{{ t('cmp_intro') }}</p>
+
+<form method="post" class="box">
+  <div class="grid">
+    <label>{{ t('label_capital') }}
+      <input name="capital" inputmode="decimal" value="{{ form.get('capital', '') }}">
+    </label>
+    <label>{{ t('label_rate') }}
+      <input name="rate" inputmode="decimal" value="{{ form.get('rate', '') }}">
+    </label>
+    <label>{{ t('label_years') }}
+      <input name="years" inputmode="decimal" value="{{ form.get('years', '') }}">
+    </label>
+  </div>
+  <button type="submit">{{ t('btn_compute') }}</button>
+</form>
+
+{% if error %}<p class="error" role="alert">{{ error }}</p>{% endif %}
+
+{% if rows %}
+<section class="box result">
+  <h2>{{ t('res_title') }}</h2>
+
+  <svg viewBox="0 0 {{ chart.width }} {{ chart.height }}" class="chart" role="img"
+       aria-label="{{ t('cmp_title') }}">
+    <line x1="{{ chart.pad }}" y1="{{ chart.height - chart.pad }}" x2="{{ chart.width - chart.pad }}"
+          y2="{{ chart.height - chart.pad }}" class="axis"/>
+    <line x1="{{ chart.pad }}" y1="{{ chart.pad }}" x2="{{ chart.pad }}"
+          y2="{{ chart.height - chart.pad }}" class="axis"/>
+    <polyline points="{{ chart.simple }}" class="line-simple"/>
+    <polyline points="{{ chart.compound }}" class="line-compound"/>
+    <text x="{{ chart.pad + 4 }}" y="{{ chart.pad - 8 }}" class="tick">{{ num(chart.high) }}</text>
+    <text x="{{ chart.pad + 4 }}" y="{{ chart.height - 8 }}" class="tick">{{ num(chart.low) }}</text>
+  </svg>
+  <p class="legend">
+    <span class="dot simple"></span> {{ t('legend_simple') }}
+    <span class="dot compound"></span> {{ t('legend_compound') }}
+  </p>
+
+  <table class="data">
+    <thead><tr>
+      <th>{{ t('tbl_time') }}</th><th>{{ t('tbl_simple') }}</th>
+      <th>{{ t('tbl_compound') }}</th><th>{{ t('tbl_gap') }}</th>
+    </tr></thead>
+    <tbody>
+    {% for r in rows %}
+      <tr>
+        <td class="num">{{ num(r.t, 3) }}</td>
+        <td class="num">{{ num(r.simple) }}</td>
+        <td class="num">{{ num(r.compound) }}</td>
+        <td class="num">{{ num(r.gap) }}</td>
+      </tr>
+    {% endfor %}
+    </tbody>
+  </table>
+</section>
+{% endif %}
+{% endblock %}

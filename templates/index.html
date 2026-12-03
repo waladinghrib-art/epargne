@@ -1,0 +1,35 @@
+{% extends "base.html" %}
+{% block content %}
+<h1>{{ t('home_title') }}</h1>
+<p class="lead">{{ t('home_intro') }}</p>
+
+<section class="box">
+  <h2>{{ t('home_formulas') }}</h2>
+  <ul class="formulas">
+    <li>{{ t('home_formula_years') }}</li>
+    <li>{{ t('home_formula_months') }}</li>
+    <li>{{ t('home_formula_days') }}</li>
+    <li>{{ t('home_formula_final') }}</li>
+  </ul>
+  <p class="hint">{{ t('home_formula_legend') }}</p>
+</section>
+
+<h2>{{ t('home_tools') }}</h2>
+<div class="cards">
+  <a class="card" href="{{ url_for('calcul') }}">
+    <h3>{{ t('nav_calc') }}</h3>
+    <p>{{ t('home_card_calc') }}</p>
+    <span>{{ t('open_tool') }} →</span>
+  </a>
+  <a class="card" href="{{ url_for('compte') }}">
+    <h3>{{ t('nav_account') }}</h3>
+    <p>{{ t('home_card_account') }}</p>
+    <span>{{ t('open_tool') }} →</span>
+  </a>
+  <a class="card" href="{{ url_for('comparaison') }}">
+    <h3>{{ t('nav_compare') }}</h3>
+    <p>{{ t('home_card_compare') }}</p>
+    <span>{{ t('open_tool') }} →</span>
+  </a>
+</div>
+{% endblock %}

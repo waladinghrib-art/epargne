@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="{{ html_lang }}">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1"> <!-- hi -->
+  <title>{% block title %}{{ t('site_title') }}{% endblock %}</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+  <header class="top">
+    <a class="brand" href="{{ url_for('home') }}">{{ t('site_title') }}</a>
+    <nav>
+      <a href="{{ url_for('home') }}">{{ t('nav_home') }}</a>
+      <a href="{{ url_for('calcul') }}">{{ t('nav_calc') }}</a>
+      <a href="{{ url_for('compte') }}">{{ t('nav_account') }}</a>
+      <a href="{{ url_for('comparaison') }}">{{ t('nav_compare') }}</a>
+    </nav>
+    <div class="langs">
+      {% for code, name in languages.items() %}
+        <a href="{{ url_for(request.endpoint, lang_code=code) }}"
+           {% if code == lang %}class="current" aria-current="true"{% endif %}
+           lang="{{ 'aeb-Latn' if code == 'aeb' else code }}">{{ name }}</a>
+      {% endfor %}
+    </div>
+  </header>
+
+  <main>{% block content %}{% endblock %}</main>
+
+  <footer>{{ t('footer') }}</footer>
+  {% block scripts %}{% endblock %}
+</body>
+</html>

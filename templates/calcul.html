@@ -1,0 +1,92 @@
+{% extends "base.html" %}
+{% block content %}
+<h1>{{ t('calc_title') }}</h1>
+<p class="lead">{{ t('calc_intro') }}</p>
+
+<form method="post" class="box" id="calc-form">
+  <fieldset>
+    <legend>{{ t('find_label') }}</legend>
+    {% for key in ['interest', 'capital', 'rate', 'duration'] %}
+      <label class="inline">
+        <input type="radio" name="unknown" value="{{ key }}"
+               {% if form.get('unknown') == key %}checked{% endif %}>
+        {{ t('find_' ~ key) }}
+      </label>
+    {% endfor %}
+  </fieldset>
+
+  <div class="grid">
+    <label data-needs="interest,rate,duration">{{ t('label_capital') }}
+      <input name="capital" inputmode="decimal" value="{{ form.get('capital', '') }}">
+    </label>
+    <label data-needs="interest,capital,duration">{{ t('label_rate') }}
+      <input name="rate" inputmode="decimal" value="{{ form.get('rate', '') }}">
+    </label>
+    <label data-needs="capital,rate,duration">{{ t('label_interest') }}
+      <input name="interest" inputmode="decimal" value="{{ form.get('interest', '') }}">
+    </label>
+  </div>
+
+  <fieldset data-needs="interest,capital,rate">
+    <legend>{{ t('label_duration') }}</legend>
+    <label class="inline">
+      <input type="radio" name="mode" value="unit" {% if form.get('mode', 'unit') == 'unit' %}checked{% endif %}>
+      {{ t('mode_unit') }}
+    </label>
+    <label class="inline">
+      <input type="radio" name="mode" value="dates" {% if form.get('mode') == 'dates' %}checked{% endif %}>
+      {{ t('mode_dates') }}
+    </label>
+    <div class="grid">
+      <label>{{ t('label_duration') }}
+        <input name="duration" inputmode="decimal" value="{{ form.get('duration', '') }}">
+      </label>
+      <label>&nbsp;
+        <select name="unit">
+          {% for u in ['years', 'months', 'days'] %}
+            <option value="{{ u }}" {% if form.get('unit') == u %}selected{% endif %}>{{ t('unit_' ~ u) }}</option>
+          {% endfor %}
+        </select>
+      </label>
+      <label>{{ t('label_start') }}
+        <input type="date" name="start" value="{{ form.get('start', '') }}">
+      </label>
+      <label>{{ t('label_end') }}
+        <input type="date" name="end" value="{{ form.get('end', '') }}">
+      </label>
+    </div>
+  </fieldset>
+
+  <label>{{ t('label_convention') }}
+    <select name="convention">
+      {% for key in conventions %}
+        <option value="{{ key }}" {% if form.get('convention') == key %}selected{% endif %}>{{ t('conv_' ~ key) }}</option>
+      {% endfor %}
+    </select>
+  </label>
+
+  <button type="submit">{{ t('btn_compute') }}</button>
+</form>
+
+{% if error %}<p class="error" role="alert">{{ error }}</p>{% endif %}
+
+{% if result %}
+<section class="box result">
+  <h2>{{ t('res_title') }}</h2>
+  <dl>
+    <dt>{{ t('res_capital') }}</dt><dd>{{ num(result.capital) }} DT</dd>
+    <dt>{{ t('res_rate') }}</dt><dd>{{ num(result.rate, 3) }} %</dd>
+    <dt>{{ t('res_duration') }}</dt>
+    <dd>{{ t('res_duration_value', years=num(result.years, 4), months=num(result.months, 3),
+             days=num(result.days, 1), base=result.base) }}</dd>
+    <dt>{{ t('res_interest') }}</dt><dd class="big">{{ num(result.interest) }} DT</dd>
+    <dt>{{ t('res_final') }}</dt><dd class="big">{{ num(result.final) }} DT</dd>
+  </dl>
+</section>
+{% endif %}
+{% endblock %}
+
+{% block scripts %}
+<script src="{{ url_for('static', filename='app.js') }}"></script>
+<script>enableUnknownSwitch(document.getElementById('calc-form'));</script>
+{% endblock %}

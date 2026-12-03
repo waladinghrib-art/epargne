@@ -1,0 +1,80 @@
+{% extends "base.html" %}
+{% block content %}
+<h1>{{ t('acc_title') }}</h1>
+<p class="lead">{{ t('acc_intro') }}</p>
+
+<form method="post" class="box">
+  <div class="grid">
+    <label>{{ t('label_rate_short') }}
+      <input name="rate" inputmode="decimal" value="{{ form.get('rate', '') }}">
+    </label>
+    <label>{{ t('label_closing') }}
+      <input type="date" name="end" value="{{ form.get('end', '') }}">
+    </label>
+    <label>{{ t('label_convention') }}
+      <select name="convention">
+        {% for key in conventions %}
+          <option value="{{ key }}" {% if form.get('convention') == key %}selected{% endif %}>{{ t('conv_' ~ key) }}</option>
+        {% endfor %}
+      </select>
+    </label>
+  </div>
+
+  <h2>{{ t('op_title') }}</h2>
+  <table class="ops" id="ops">
+    <thead><tr>
+      <th>{{ t('op_date') }}</th><th>{{ t('op_type') }}</th><th>{{ t('op_amount') }}</th>
+    </tr></thead>
+    <tbody>
+    {% for day, kind, amount in rows %}
+      <tr>
+        <td><input type="date" name="op_date" value="{{ day }}"></td>
+        <td><select name="op_type">
+          <option value="deposit" {% if kind == 'deposit' %}selected{% endif %}>{{ t('op_deposit') }}</option>
+          <option value="withdrawal" {% if kind == 'withdrawal' %}selected{% endif %}>{{ t('op_withdrawal') }}</option>
+        </select></td>
+        <td><input name="op_amount" inputmode="decimal" value="{{ amount }}"></td>
+      </tr>
+    {% endfor %}
+    </tbody>
+  </table>
+  <button type="button" class="secondary" id="add-row">{{ t('btn_add_row') }}</button>
+  <button type="submit">{{ t('btn_compute') }}</button>
+</form>
+
+{% if error %}<p class="error" role="alert">{{ error }}</p>{% endif %}
+
+{% if statement %}
+<section class="box result">
+  <h2>{{ t('res_title') }}</h2>
+  <table class="data">
+    <thead><tr>
+      <th>{{ t('tbl_date') }}</th><th>{{ t('tbl_operation') }}</th><th>{{ t('tbl_balance') }}</th>
+      <th>{{ t('tbl_days') }}</th><th>{{ t('tbl_nombres') }}</th>
+    </tr></thead>
+    <tbody>
+    {% for line in statement.lines %}
+      <tr>
+        <td>{{ line.day.strftime('%d/%m/%Y') }}</td>
+        <td class="num">{{ '+' if line.amount > 0 else '−' }} {{ num(line.amount|abs) }}</td>
+        <td class="num">{{ num(line.balance) }}</td>
+        <td class="num">{{ line.days }}</td>
+        <td class="num">{{ num(line.nombre, 0) }}</td>
+      </tr>
+    {% endfor %}
+    </tbody>
+  </table>
+  <dl>
+    <dt>{{ t('acc_total_nombres') }}</dt><dd>{{ num(statement.total_nombres, 0) }}</dd>
+    <dt>{{ t('acc_divisor') }}</dt><dd>{{ num(statement.divisor, 2) }}</dd>
+    <dt>{{ t('acc_interest') }}</dt><dd class="big">{{ num(statement.interest) }} DT</dd>
+    <dt>{{ t('acc_closing') }}</dt><dd class="big">{{ num(statement.closing_balance) }} DT</dd>
+  </dl>
+</section>
+{% endif %}
+{% endblock %}
+
+{% block scripts %}
+<script src="{{ url_for('static', filename='app.js') }}"></script>
+<script>enableAddRow(document.getElementById('add-row'), document.querySelector('#ops tbody'));</script>
+{% endblock %}
